@@ -37,14 +37,14 @@ function rounds(u,n,p){const id=`${u}: ${n}:${p}`;
   if(p==='shadow')return one('Whose shadow is this?|Bayangan siapa ini?',`<span style="filter:brightness(0)">${e}</span>`,e,wr(x,2).map(y=>y[0]));
   if(p==='missing'){const four=shuffle([x,...wr(x,3)]);return{...one('Which one is hiding?|Gambar mana yang hilang?',four.map(y=>y===x?'❓':y[0]).join(' '),e,wr(x,0).concat(out(2)).map(y=>y[0])),peek:four.map(y=>y[0]).join(' ')}}
   const yes=R2(0,1),s=yes?x:wr(x,1)[0];return one(`Is this ${s[1].split('|')[0]}?|Apakah ini ${s[1].split('|')[1]}?`,e,yes?'👍':'👎',[yes?'👎':'👍'])})}
-function mission(u,n,p){go('g2',{tp:{id:`${u}: ${n}`},u,n,p,list:rounds(u,n,p),n2:0,score:0,at:-1})}
-P.g2=()=>{const v=view,x=v.list[v.n2];if(!x){const h=finish(v,'activity');return h+btn('🔁 '+t('New round|Ronde baru'),()=>mission(v.u,v.n,v.p),'on')}
+function mission(u,n,p){go('g2',{tp:{id:`${u}: ${n}`},u,n,kind:p,list:rounds(u,n,p),n2:0,score:0,at:-1})}
+P.g2=()=>{const v=view,x=v.list[v.n2];if(!x){const h=finish(v,'activity');return h+btn('🔁 '+t('New round|Ronde baru'),()=>mission(v.u,v.n,v.kind),'on')}
  if(v.at!==v.n2){v.at=v.n2;v.sel=[];v.bad=false;v.seen=!x.peek;say(x.say)}
  const next=ok=>{beep(ok);if(ok){if(!v.bad)v.score++;v.n2++}else{v.bad=true;say('Try again|Coba lagi')}render()};
  const trail=p=>v.list.map((_,i)=>i===v.n2?p:i<v.n2?'⭐':'🪷').join('');
- const top=`<h2>${esc(v.u)}</h2><p style="font-size:1.6rem">${trail({frog:'🐸',fish:'🎣'}[v.p]||'🚂')}</p><p>${t(x.say)}</p>${btn('🔊 '+t('Hear again|Dengar lagi'),()=>say(x.say))}`;
+ const top=`<h2>${esc(v.u)}</h2><p style="font-size:1.6rem">${trail({frog:'🐸',fish:'🎣'}[v.kind]||'🚂')}</p><p>${t(x.say)}</p>${btn('🔊 '+t('Hear again|Dengar lagi'),()=>say(x.say))}`;
  if(!v.seen)return top+`<div style="font-size:3rem;text-align:center">${x.peek}</div>`+btn('🙈 '+t('I remember!|Sudah ingat!'),()=>{v.seen=true;render()},'on');
- const icon={frog:'🪷',fish:'🐟',balloon:'🎈'}[v.p];
+ const icon={frog:'🪷',fish:'🐟',balloon:'🎈'}[v.kind];
  return top+`<div style="font-size:2.6rem;text-align:center;margin:12px">${x.show}</div><div class="grid bob">${x.items.map((o,i)=>{const on=v.sel.includes(i);return btn(`${icon?`<span class="big">${icon}</span>`:''}<span style="font-size:${icon?'1.5':'2.2'}rem">${o.l}</span>${on?' ✅':''}`,()=>{if(x.mode==='one')return next(!!o.ok);on?v.sel.splice(v.sel.indexOf(i),1):v.sel.push(i);if(x.mode==='n')say(`${v.sel.length}|${v.sel.length}`);render()},on?'on':'')}).join('')}</div>${x.mode==='one'?'':btn('✅ '+t('Check|Periksa'),()=>next(x.mode==='n'?v.sel.length===x.n:x.items.every((o,i)=>!!o.ok===v.sel.includes(i))),'ok')}`};
 const L2=P.lesson;
 P.lesson=()=>{const {u,name}=view,list=isMath?[['mission','🗺️','Chapter mission|Misi bab'],['frog','🐸','Frog jump|Lompat katak'],['fish','🎣','Fishing|Memancing'],['balloon','🎈','Balloon answers|Balon jawaban']]:[['odd','🕵️','Detective|Detektif'],['collect','🎒','Collect|Kumpulkan'],['shadow','👤','Shadows|Tebak bayangan'],['missing','🙈','What’s hiding?|Apa yang hilang?'],['yesno','👍','Yes or no|Ya atau tidak']];

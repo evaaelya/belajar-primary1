@@ -1,4 +1,5 @@
 "use strict";
+const R0=render;render=()=>{try{R0()}catch(e){console.error(e);if(view.p!=='home'){view={p:'home'};R0()}}};
 // 13 topik versi awal, isinya sama.
 const CLASSIC=[
 ['sci','🔍','Being a Scientist|Menjadi Ilmuwan',['Scientists look, listen and touch safely.|Ilmuwan melihat, mendengar, dan menyentuh dengan aman.','A prediction is a guess about what will happen. Then we test it.|Prediksi adalah perkiraan apa yang akan terjadi. Lalu kita mengujinya.'],['👀 observe|mengamati','⚖️ compare|membandingkan','💭 predict|memprediksi','🧪 test|menguji'],['True|Benar','False|Salah'],['👃 We can observe with our nose|Kita bisa mengamati dengan hidung:0','👅 Taste everything in a lab|Cicipi semua benda di lab:1','💭 We predict before we test|Kita memprediksi sebelum menguji:0'],[['What do we use to see?|Kita melihat dengan apa?','Eyes|Mata','Ears|Telinga','Hands|Tangan'],['To compare is to find…|Membandingkan berarti mencari…','What is same and different|Persamaan dan perbedaan','Only the colour|Warnanya saja','A place to sleep|Tempat tidur'],['Before a test, we can…|Sebelum menguji, kita bisa…','Predict|Memprediksi','Forget|Melupakan','Hide|Bersembunyi']]],
