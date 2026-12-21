@@ -136,4 +136,4 @@ function selfCheck(){
 if(location.protocol==='file:')$('#mf').href=URL.createObjectURL(new Blob([JSON.stringify({name:'Math 1 Pastel',display:'standalone'})],{type:'application/manifest+json'}));
 else{$('#mf').href='math.webmanifest';navigator.serviceWorker?.register('sw.js')}
 addEventListener('DOMContentLoaded',()=>load().then(()=>{migrate();render();if(location.search.includes('selfcheck'))selfCheck()}));
-</script><script src="bank.js"></script><script src="extra.js"></script><script src="info.js"></script><script src="games.js"></script></body></html>
+</script><script src="bank.js"></script><script src="extra.js"></script><script src="info.js"></script><script src="games.js"></script><script src="games2.js"></script></body></html>
