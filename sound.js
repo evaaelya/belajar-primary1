@@ -5,7 +5,7 @@ const hasTTS=()=>'speechSynthesis' in window&&typeof SpeechSynthesisUtterance!==
 const voiceFor=l=>{try{return speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().replace('_','-').startsWith(l))}catch{}};
 function unlock(){try{AC2??=new(window.AudioContext||window.webkitAudioContext)();if(AC2.state!=='running')AC2.resume();const b=AC2.createBuffer(1,1,22050),s=AC2.createBufferSource();s.buffer=b;s.connect(AC2.destination);s.start(0)}catch{}try{speechSynthesis.resume()}catch{}}
 ['pointerdown','touchstart','click'].forEach(e=>addEventListener(e,unlock,{passive:true}));
-if(hasTTS()){speechSynthesis.getVoices();speechSynthesis.addEventListener?.('voiceschanged',()=>speechSynthesis.getVoices())}
+try{if(hasTTS()){speechSynthesis.getVoices();speechSynthesis.addEventListener?.('voiceschanged',()=>speechSynthesis.getVoices())}}catch{}
 say=function(s){
  if(S.muted||!hasTTS()||!s)return;const cl=x=>x&&x.replace(/[\p{Extended_Pictographic}\u200D\uFE0F\u20E3]/gu,' ').replace(/\s+/g,' ').trim(),[e,i]=s.split('|').map(cl),q=[];
  if(S.lang!=='id'&&e)q.push([e,'en']);if(S.lang!=='en'&&(i||e))q.push([i||e,'id']);
