@@ -7,7 +7,7 @@ function unlock(){try{AC2??=new(window.AudioContext||window.webkitAudioContext)(
 ['pointerdown','touchstart','click'].forEach(e=>addEventListener(e,unlock,{passive:true}));
 if(hasTTS()){speechSynthesis.getVoices();speechSynthesis.addEventListener?.('voiceschanged',()=>speechSynthesis.getVoices())}
 say=function(s){
- if(S.muted||!hasTTS()||!s)return;const [e,i]=s.split('|'),q=[];
+ if(S.muted||!hasTTS()||!s)return;const cl=x=>x&&x.replace(/[\p{Extended_Pictographic}\u200D\uFE0F\u20E3]/gu,' ').replace(/\s+/g,' ').trim(),[e,i]=s.split('|').map(cl),q=[];
  if(S.lang!=='id'&&e)q.push([e,'en']);if(S.lang!=='en'&&(i||e))q.push([i||e,'id']);
  try{speechSynthesis.cancel()}catch{}clearTimeout(stm);
  stm=setTimeout(()=>{UT=q.map(([txt,l])=>{const u=new SpeechSynthesisUtterance(txt),v=voiceFor(l);u.lang=l==='en'?'en-GB':'id-ID';if(v){u.voice=v;u.lang=v.lang}else if(l==='id')sndInfo.noId=true;u.rate=.85;u.volume=1;u.onerror=ev=>{sndInfo.err=ev.error||'error'};try{speechSynthesis.resume();speechSynthesis.speak(u)}catch(x){sndInfo.err=String(x)}return u})},80)};

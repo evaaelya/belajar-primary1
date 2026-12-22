@@ -92,12 +92,12 @@ const same=s=>s+'|'+s;
 const M=(en,id,a,...w)=>({q:en+'|'+id,a:same(a),o:[a,...w].map(same)});
 const N=(en,id,a)=>{const s=new Set([a]);while(s.size<3)s.add(Math.max(0,a+any([-10,-2,-1,1,2,10])));return M(en,id,...s)};
 const pick=(en,id,rows)=>{const r=any(rows);return M(en+' '+r[0],id+' '+r[0],r[1],...shuffle([...new Set(rows.map(x=>x[1]))].filter(x=>x!==r[1])).slice(0,2))};
-const dots=n=>'🔵'.repeat(n),clock=(h,half)=>String.fromCodePoint((half?0x1F55C:0x1F550)+h-1);
+const dots=n=>any(['🍎','🐟','⭐','🎈','🐥','🍓','🌸','🐞']).repeat(n),clock=(h,half)=>String.fromCodePoint((half?0x1F55C:0x1F550)+h-1);
 const DAY=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],ORD=['1st','2nd','3rd','4th','5th','6th','7th','8th','9th','10th'];
 const add=()=>{const a=R(3,12),b=R(1,8);return N(`Count on: ${a} + ${b}`,`Hitung maju: ${a} + ${b}`,a+b)};
 const sub2=(en,id)=>{const a=R(8,20),b=R(1,7);return N(`${en} ${a} − ${b}`,`${id} ${a} − ${b}`,a-b)};
 const MA={
-'Numbers 0–20':{'Count, read, write':()=>{const n=R(0,20);return N(`How many? ${dots(n)||'(empty)'}`,`Berapa? ${dots(n)||'(kosong)'}`,n)},'See without counting':()=>{const n=R(2,10);return N(`Quick look: ${'🖐️'.repeat(n/5|0)}${'☝️'.repeat(n%5)}`,'Lihat cepat, berapa jari?',n)},'Estimate':()=>{const e=any([5,10,20]),n=e+any([-1,0]);return M(`About how many? ${'⭐'.repeat(n)}`,`Kira-kira berapa? ${'⭐'.repeat(n)}`,e,...[5,10,20].filter(x=>x!==e))}},
+'Numbers 0–20':{'Count, read, write':()=>{const n=R(0,20),d=dots(n);return N(`How many? ${d||'(empty)'}`,`Berapa? ${d||'(kosong)'}`,n)},'See without counting':()=>{const n=R(2,10);return N(`Quick look: ${'🖐️'.repeat(n/5|0)}${'☝️'.repeat(n%5)}`,'Lihat cepat, berapa jari?',n)},'Estimate':()=>{const e=any([5,10,20]),n=e+any([-1,0]);return M(`About how many? ${'⭐'.repeat(n)}`,`Kira-kira berapa? ${'⭐'.repeat(n)}`,e,...[5,10,20].filter(x=>x!==e))}},
 'Ordinal numbers':{'1st to 10th':()=>{const i=R(0,9),row=Array(10).fill('⚪');row[i]='🐱';return M(`Position from the left? ${row.join('')}`,`Urutan dari kiri? ${row.join('')}`,ORD[i],ORD[(i+1)%10],ORD[(i+9)%10])}},
 'Number patterns':{'Count on and back':()=>{const d=any([1,2,10]),k=any([1,-1]),a=k>0?R(0,20):R(3*d,3*d+20),s=[0,1,2].map(i=>a+i*k*d);return N(`Next: ${s.join(', ')}, …`,`Lanjutkan: ${s.join(', ')}, …`,a+3*k*d)},'Odd and even':()=>{const n=R(1,20);return M(`Is ${n} odd or even?`,`${n} ganjil atau genap?`,n%2?'Odd':'Even',n%2?'Even':'Odd')}},
 'More about 20':{'Split and group':()=>{const n=R(11,20),a=R(1,9);return N(`${n} = ${a} + ?`,`${n} = ${a} + ?`,n-a)},'Compare and order':()=>{const s=shuffle([...Array(21).keys()]).slice(0,3),big=any([0,1]);return M(`${big?'Biggest':'Smallest'}: ${s.join(', ')}`,`${big?'Terbesar':'Terkecil'}: ${s.join(', ')}`,(big?Math.max:Math.min)(...s),...s.filter(x=>x!==(big?Math.max:Math.min)(...s)))}},

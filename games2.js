@@ -27,7 +27,7 @@ const MIS={
 'Time':[()=>{const h=R2(1,12);return one(`Find ${h} o’clock|Cari pukul ${h}`,'⏰',clock(h,0),[clock(h%12+1,0),clock((h+5)%12+1,0)])},()=>{const d=R2(0,1);return one(d?'When do we see the moon?|Kapan kita melihat bulan?':'When do we eat breakfast?|Kapan kita sarapan?','',d?'🌙':'🌅',[d?'🌞':'🌙','🏫'])}]};
 function rounds(u,n,p){const id=`${u}: ${n}:${p}`;
  if(isMath){if(p==='mission')return draw(id,MIS[u].flatMap(g=>Array.from({length:12},g)),6,x=>x.say+x.show+x.items.map(i=>i.l+''+i.ok).sort());
-  return draw(id,UNITS[u][n](),6,x=>x.q+x.a).map(x=>one(x.q,esc(t(x.q)),esc(t(x.a)),x.o.filter(o=>o!==x.a).map(o=>esc(t(o)))))}
+  return draw(id,p==='frog'?UNITS[u][n]():Object.values(UNITS[u]).flatMap(g=>g()),6,x=>x.q+x.a).map(x=>one(x.q,esc(t(x.q)),esc(t(x.a)),x.o.filter(o=>o!==x.a).map(o=>esc(t(o)))))}
  const unit=uniq(Object.keys(UNITS[u]).flatMap(k=>pics(u,k)));let mine3=pics(u,n);if(mine3.length<3)mine3=unit;
  const have=new Set([...unit,...mine3].map(x=>x[0])),other=uniq(allSubs().filter(x=>x[0]!==u).flatMap(([a,b])=>pics(a,b))).filter(x=>!have.has(x[0]));
  const out=k=>shuffle(other).slice(0,k),wr=(x,k)=>shuffle(mine3.filter(y=>y[0]!==x[0])).slice(0,k);
