@@ -65,7 +65,9 @@ const btn=(label,fn,cls='',dis)=>{const i=H.push(fn)-1;return`<button class="${c
 let H=[],sub='sci',mr;
 const subOf=id=>id.startsWith('m_')?'math':id.startsWith('e_')?'eng':'sci';
 const stopMic=()=>{if(mr?.state==='recording')mr.stop()};
-const go=(p,o={})=>{stopMic();window.speechSynthesis?.cancel();view={p,...o};render();scrollTo(0,0)};
+const NAV=[];let navBack=false;const PLAY=/^(aq|g2|g_|play|listen|speak|memory|balloon)/;
+const go=(p,o={})=>{stopMic();window.speechSynthesis?.cancel();if(!navBack&&!PLAY.test(view.p)&&view.p!=='gate'&&(view.p!==p||view.name!==o.name)){NAV.push(view);if(NAV.length>40)NAV.shift();try{history.pushState(null,'')}catch{}}view={p,...o};render();scrollTo(0,0)};
+addEventListener('popstate',()=>{if(NAV.length){navBack=true;const v=NAV.pop();go(v.p,v);navBack=false}});
 const shuffle=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 function log(topic,kind,score,total){const now=Date.now(),stars=!total?0:score/total>=.9?3:score/total>=.6?2:1;S.records.unshift({id:now.toString(36)+Math.random().toString(36).slice(2,8),ts:now,u:now,topic,kind,score,total,stars,note:''});save();return stars}
 function start(tp,kind){
@@ -110,7 +112,7 @@ async function record(v){
 function render(){
  H=[];document.documentElement.lang=S.lang==='en'?'en':'id';
  const set=(k,val)=>{S[k]=val;S.pt=Date.now();save();render()};
- $('header').innerHTML=`<nav>${btn('🏠 '+t('Home|Beranda'),()=>go('home'))}${btn('📒 '+t('Ledger|Buku'),()=>go('ledger'))}${[['en','EN'],['id','ID'],['both','EN+ID']].map(([k,l])=>btn(l,()=>set('lang',k),S.lang===k?'on':'')).join('')}${btn(S.muted?'🔇':'🔊',()=>{window.speechSynthesis?.cancel();set('muted',!S.muted)})}</nav><small id="st">${esc(storeMsg)}</small>`;
+ $('header').innerHTML=`<nav>${NAV.length?btn('⬅️ '+t('Back|Kembali'),()=>history.back()):''}${btn('🏠 '+t('Home|Beranda'),()=>go('home'))}${btn('📒 '+t('Ledger|Buku'),()=>go('ledger'))}${[['en','EN'],['id','ID'],['both','EN+ID']].map(([k,l])=>btn(l,()=>set('lang',k),S.lang===k?'on':'')).join('')}${btn(S.muted?'🔇':'🔊',()=>{window.speechSynthesis?.cancel();set('muted',!S.muted)})}</nav><small id="st">${esc(storeMsg)}</small>`;
  $('main').innerHTML=P[view.p]();
 }
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)H[b.dataset.i]()});
@@ -136,4 +138,4 @@ function selfCheck(){
 if(location.protocol==='file:')$('#mf').href=URL.createObjectURL(new Blob([JSON.stringify({name:'English 1 Pastel',display:'standalone'})],{type:'application/manifest+json'}));
 else{$('#mf').href='english.webmanifest';navigator.serviceWorker?.register('sw.js')}
 addEventListener('DOMContentLoaded',()=>load().then(()=>{migrate();render();if(location.search.includes('selfcheck'))selfCheck()}));
-</script><script src="bank.js"></script><script src="extra.js"></script><script src="info.js"></script><script src="games.js"></script><script src="games2.js"></script><script src="classic.js"></script><script src="sound.js"></script><script src="features.js"></script><script src="parent.js"></script></body></html>
+</script><script src="bank.js"></script><script src="extra.js"></script><script src="info.js"></script><script src="games.js"></script><script src="games2.js"></script><script src="classic.js"></script><script src="sound.js"></script><script src="features.js"></script><script src="spaced.js"></script><script src="parent.js"></script></body></html>

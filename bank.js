@@ -1,4 +1,5 @@
 "use strict";
+let LV=(()=>{try{return localStorage.getItem('mce_level_'+SUBJ.split('|')[0])||'normal'}catch{return'normal'}})();
 const EN=`School>My school>🏫:school:sekolah,👩‍🏫:teacher:guru,📚:library:perpustakaan,🛝:playground:taman bermain
 School>My friends>🤝:share:berbagi,🙋:help:menolong,😊:kind:baik hati,⚽:play:bermain
 School>My classroom>🪑:chair:kursi,✏️:pencil:pensil,📏:ruler:penggaris,🎒:bag:tas
@@ -132,15 +133,17 @@ const mem=()=>{try{return JSON.parse(localStorage.getItem(MEM))||{}}catch{return
 const keep=m=>{try{localStorage.setItem(MEM,JSON.stringify(m))}catch{}};
 const key=x=>x.q+(x.say||'')+(x.q.includes('🔊')?x.a:'');
 function round(id,gens){
+ if(LV==='hard'&&typeof UNITS!=='undefined'&&UNITS[id.split(': ')[0]])gens=Object.values(UNITS[id.split(': ')[0]]);
  const m=mem()[id]||{seen:{},miss:[],c:0},pool=new Map(gens.flatMap(g=>g()).map(x=>[key(x),x]));
- const missed=shuffle(m.miss).slice(0,3);missed.forEach(x=>pool.delete(key(x)));
- const fresh=shuffle([...pool.values()]).sort((a,b)=>(m.seen[key(a)]||0)-(m.seen[key(b)]||0)).slice(0,10-missed.length);
+ const missed=shuffle(m.miss.filter(x=>!x.due||x.due<=Date.now())).slice(0,3);missed.forEach(x=>pool.delete(key(x)));
+ const fresh=shuffle([...pool.values()]).sort((a,b)=>(m.seen[key(a)]||0)-(m.seen[key(b)]||0)).slice(0,{easy:6,normal:10,hard:15}[LV]-missed.length);
  go('aq',{id,gens,qs:shuffle([...missed,...fresh]),n:0,score:0,pick:null,last:-1,again:{},len:missed.length+fresh.length});
 }
 function answer(v,x,o){
- v.pick=o;const ok=o===x.a,all=mem(),m=all[v.id]||={seen:{},miss:[],c:0},k=key(x);
+ v.pick=o;const ok=o===x.a,all=mem(),m=all[x._id||v.id]||={seen:{},miss:[],c:0},k=key(x),prev=m.miss.find(y=>key(y)===k),late=v.n>=v.len,DAY=864e5;
  m.seen[k]=++m.c;m.miss=m.miss.filter(y=>key(y)!==k);
- if(!ok){m.miss=[...m.miss,x].slice(-10);v.wait=true;setTimeout(()=>{v.wait=false;if(view===v)render()},2500)}
+ if(late&&prev)m.miss.push(prev);else if(ok&&prev){const b=(prev.box||0)+1;if(b<3)m.miss.push({...prev,box:b,due:Date.now()+[1,3,7][b]*DAY})}
+ if(!ok){if(!late)m.miss=[...m.miss,{...x,box:0,due:Date.now()+DAY}].slice(-30);v.wait=true;setTimeout(()=>{v.wait=false;if(view===v)render()},2500)}
  const old=Object.entries(m.seen).sort((a,b)=>b[1]-a[1]).slice(0,200);m.seen=Object.fromEntries(old);keep(all);
  if(v.n<v.len){if(ok)v.score++;else if(!v.again[k]){v.again[k]=1;v.qs.push(x)}}
  say(ok?'Great job!|Hebat!':'Let’s learn it.|Ayo pelajari.');render();
@@ -148,7 +151,7 @@ function answer(v,x,o){
 P.arena=()=>{const s=view.s;return`<h1>🎯 ${t('Lessons and quizzes|Materi dan Kuis')}</h1><div class="row">${Object.keys(AR).map(k=>btn(t(k),()=>{view.s=k;render()},s===k?'on':'')).join('')}</div>`+(s?Object.entries(AR[s]).map(([u,subs])=>`<div class="card"><h2>${u}</h2><div class="row">${Object.entries(subs).map(([n,g])=>btn('📖 '+n,()=>go('lesson',{s,u,name:n}))).join('')}${btn('🔀 '+t('Mixed|Campuran'),()=>round(`${u}: mixed`,Object.values(subs)),'on')}</div></div>`).join(''):'')};
 P.aq=()=>{const v=view,x=v.qs[v.n],total=v.len;
  if(!x){if(!v.saved){v.stars=log(v.id,'quiz',v.score,total);v.saved=true}return`<div class="card"><h2>${'⭐'.repeat(v.stars)}</h2><p>${esc(v.id)}<br>${v.score}/${total}</p></div><div class="row">${btn(t('Play again|Main lagi'),()=>round(v.id,v.gens),'on')}${btn(t('Choose another|Pilih lainnya'),()=>go('arena'))}</div>`}
- if(v.shown!==v.n){v.shown=v.n;const others=shuffle(x.o.filter(o=>o!==x.a));if(x.o!==TF){const at=shuffle([...others.keys(),others.length]).find(i=>i!==v.last);others.splice(at,0,x.a);v.opts=others;v.last=at}else v.opts=TF}
+ if(v.shown!==v.n){v.shown=v.n;const others=shuffle(x.o.filter(o=>o!==x.a)).slice(0,LV==='easy'?1:9);if(x.o!==TF){const at=shuffle([...others.keys(),others.length]).find(i=>i!==v.last);others.splice(at,0,x.a);v.opts=others;v.last=at}else v.opts=TF}
  const done=v.pick!==null;
  return`<p>${v.n+1} / ${v.qs.length}${v.n>=v.len?' · '+t('Try again|Ulangi'):''}</p><div class="card"><h2>${esc(t(x.q))}</h2>${x.say?btn('🔊 '+t('Play|Putar'),()=>say(x.say)):''}</div><div class="grid">${v.opts.map(o=>btn((done&&o===x.a?'✅ ':'')+esc(t(o)),()=>answer(v,x,o),done?(o===x.a?'ok':v.pick===o?'no':''):'',done)).join('')}</div>${done?`<p>${x.tr?esc(x.tr):''}</p>${btn(t(v.wait?'Look at the answer…|Lihat jawabannya…':'Next|Lanjut'),()=>{v.n++;v.pick=null;render()},'on',v.wait)}`:''}`};
 
