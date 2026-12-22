@@ -2,9 +2,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="English 1 Pastel">
+<meta name="apple-mobile-web-app-title" content="Wonder English">
 <meta name="theme-color" content="#FDE8EF">
-<title>English 1 Pastel</title><link rel="manifest" id="mf"><link rel="apple-touch-icon" href="icon-180.png">
+<title>Wonder English</title><link rel="manifest" id="mf"><link rel="apple-touch-icon" href="icon-english-180.png">
 <style>
 :root{color-scheme:light;--pink:#FDE8EF;--lav:#EDE7F6;--mint:#E6F4EA;--blue:#E3F2FD;--butter:#FFF8E1;--ink:#2D2A32}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
@@ -135,7 +135,7 @@ function selfCheck(){
  const s=readLS();console.log('(b) cadangan terbaca:',!!s,'records:',s?.records.length,'— muat ulang, angkanya harus sama');
  console.log('(c) lebar',innerWidth,'tanpa scroll samping:',document.documentElement.scrollWidth<=innerWidth,'tombol ≥48px:',[...document.querySelectorAll('button')].every(b=>b.offsetHeight>=48&&b.offsetWidth>=48),'— ulangi di 375 & 1024px');
 }
-if(location.protocol==='file:')$('#mf').href=URL.createObjectURL(new Blob([JSON.stringify({name:'English 1 Pastel',display:'standalone'})],{type:'application/manifest+json'}));
+if(location.protocol==='file:')$('#mf').href=URL.createObjectURL(new Blob([JSON.stringify({name:'Wonder English',display:'standalone'})],{type:'application/manifest+json'}));
 else{$('#mf').href='english.webmanifest';navigator.serviceWorker?.register('sw.js')}
 addEventListener('DOMContentLoaded',()=>load().then(()=>{migrate();render();if(location.search.includes('selfcheck'))selfCheck()}));
 </script><script src="bank.js"></script><script src="extra.js"></script><script src="info.js"></script><script src="games.js"></script><script src="games2.js"></script><script src="classic.js"></script><script src="sound.js"></script><script src="features.js"></script><script src="spaced.js"></script><script src="parent.js"></script><script src="profiles.js"></script></body></html>
