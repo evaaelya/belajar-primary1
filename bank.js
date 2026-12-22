@@ -1,5 +1,7 @@
 "use strict";
-let LV=(()=>{try{return localStorage.getItem('mce_level_'+SUBJ.split('|')[0])||'normal'}catch{return'normal'}})();
+try{window.PID=localStorage.getItem('mce_profile_cur')||'p1'}catch{window.PID='p1'}
+const lvKey=()=>'mce_level_'+SUBJ.split('|')[0]+(PID==='p1'?'':'_'+PID),PR=()=>S.records.filter(r=>(r.pid||'p1')===PID);
+let LV=(()=>{try{return localStorage.getItem(lvKey())||'normal'}catch{return'normal'}})();
 const EN=`School>My school>🏫:school:sekolah,👩‍🏫:teacher:guru,📚:library:perpustakaan,🛝:playground:taman bermain
 School>My friends>🤝:share:berbagi,🙋:help:menolong,😊:kind:baik hati,⚽:play:bermain
 School>My classroom>🪑:chair:kursi,✏️:pencil:pensil,📏:ruler:penggaris,🎒:bag:tas
@@ -128,9 +130,9 @@ const DATA={};
 for(const[key,text,split,make] of[['English|Bahasa Inggris',EN+'\n'+EN2,s=>s.split(',').map(x=>x.split(':')),words],['Science|Sains',SC+'\n'+SC2,s=>s.split('~').map(x=>x.split(';')),facts]]){
  const all={};for(const line of text.split('\n')){const [u,s,d]=line.split('>'),k=u+'>'+s;(all[k]??=[]).push(...split(d));DATA[s]=all[k];(AR[key][u]??={})[s]=()=>make(all[k])}}
 for(const u in MA){AR['Math|Matematika'][u]={};for(const s in MA[u])AR['Math|Matematika'][u][s]=()=>Array.from({length:30},MA[u][s])}
-const MEM='mce_s1_quizmem';
-const mem=()=>{try{return JSON.parse(localStorage.getItem(MEM))||{}}catch{return{}}};
-const keep=m=>{try{localStorage.setItem(MEM,JSON.stringify(m))}catch{}};
+const MEM=()=>PID==='p1'?'mce_s1_quizmem':'mce_s1_quizmem_'+PID;
+const mem=()=>{try{return JSON.parse(localStorage.getItem(MEM()))||{}}catch{return{}}};
+const keep=m=>{try{localStorage.setItem(MEM(),JSON.stringify(m))}catch{}};
 const key=x=>x.q+(x.say||'')+(x.q.includes('🔊')?x.a:'');
 function round(id,gens){
  if(LV==='hard'&&typeof UNITS!=='undefined'&&UNITS[id.split(': ')[0]])gens=Object.values(UNITS[id.split(': ')[0]]);
