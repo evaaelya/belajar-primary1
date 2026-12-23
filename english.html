@@ -33,7 +33,7 @@ const blank=()=>({schema:1,epoch:0,records:[],bm:{},lang:'both',muted:false,pt:0
 let S=blank(),db,view={p:'home'},storeMsg='';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const t=(s,l=S.lang)=>{const [e,i]=s.split('|');return i===undefined||e===i?e:l==='en'?e:l==='id'?i:e+' / '+i};
+const SEP='\u2002⁄\u2002';const t=(s,l=S.lang)=>{const [e,i]=s.split('|');return i===undefined||e===i?e:l==='en'?e:l==='id'?i:e+SEP+i};
 const valid=d=>!!d&&d.schema===1&&Array.isArray(d.records)&&d.records.every(r=>r&&typeof r.id==='string'&&Number.isFinite(r.ts)&&!isNaN(new Date(r.ts))&&Number.isFinite(r.u)&&typeof r.topic==='string'&&typeof r.kind==='string'&&Number.isInteger(r.total)&&Number.isInteger(r.score)&&r.score>=0&&r.score<=r.total&&[0,1,2,3].includes(r.stars)&&typeof r.note==='string')&&typeof d.bm==='object'&&d.bm!==null;
 // Gabung tanpa kehilangan data. epoch hanya naik saat pengguna memilih Replace.
 function merge(a,b){
@@ -112,7 +112,7 @@ async function record(v){
 function render(){
  H=[];document.documentElement.lang=S.lang==='en'?'en':'id';
  const set=(k,val)=>{S[k]=val;S.pt=Date.now();save();render()};
- $('header').innerHTML=`<nav>${NAV.length?btn('⬅️ '+t('Back|Kembali'),()=>history.back()):''}${btn('🏠 '+t('Home|Beranda'),()=>go('home'))}${btn('📒 '+t('Ledger|Buku'),()=>go('ledger'))}${[['en','EN'],['id','ID'],['both','EN+ID']].map(([k,l])=>btn(l,()=>set('lang',k),S.lang===k?'on':'')).join('')}${btn(S.muted?'🔇':'🔊',()=>{window.speechSynthesis?.cancel();set('muted',!S.muted)})}${btn('🎧',()=>soundTest(),'mini')}</nav><small id="st">${esc(storeMsg)}</small>`;
+ $('header').innerHTML=`<nav>${NAV.length?btn('⬅️ '+t('Back|Kembali'),()=>history.back()):''}${btn('🏠 '+t('Home|Beranda'),()=>go('home'))}${btn('📒 '+t('Ledger|Buku'),()=>go('ledger'))}${btn('⚙️ '+t('Settings|Pengaturan'),()=>go('settings'),view.p==='settings'?'on':'')}${btn(S.muted?'🔇':'🔊',()=>{window.speechSynthesis?.cancel();set('muted',!S.muted)})}</nav><small id="st">${esc(storeMsg)}</small>`;
  $('main').innerHTML=P[view.p]();
 }
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)H[b.dataset.i]()});
@@ -138,4 +138,4 @@ function selfCheck(){
 if(location.protocol==='file:')$('#mf').href=URL.createObjectURL(new Blob([JSON.stringify({name:'Wonder English',display:'standalone'})],{type:'application/manifest+json'}));
 else{$('#mf').href='english.webmanifest';navigator.serviceWorker?.register('sw.js')}
 addEventListener('DOMContentLoaded',()=>load().then(()=>{migrate();render();if(location.search.includes('selfcheck'))selfCheck()}));
-</script><script src="bank.js"></script><script src="extra.js"></script><script src="info.js"></script><script src="games.js"></script><script src="games2.js"></script><script src="classic.js"></script><script src="sound.js"></script><script src="features.js"></script><script src="trace.js"></script><script src="spaced.js"></script><script src="parent.js"></script><script src="profiles.js"></script><script src="theme.js"></script></body></html>
+</script><script src="bank.js"></script><script src="extra.js"></script><script src="info.js"></script><script src="games.js"></script><script src="games2.js"></script><script src="classic.js"></script><script src="sound.js"></script><script src="features.js"></script><script src="trace.js"></script><script src="spaced.js"></script><script src="parent.js"></script><script src="profiles.js"></script><script src="theme.js"></script><script src="settings.js"></script><script src="home2.js"></script></body></html>

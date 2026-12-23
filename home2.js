@@ -1,0 +1,27 @@
+"use strict";
+// Beranda baru: XP, 10 level, koin harian, progres belajar, status singkat. Semua dihitung dari catatan yang sudah ada.
+const LV_XP=[0,60,160,300,480,700,960,1260,1600,2000],DAILY=[5,10,15,15,20,25,40],WALK='mce_wallet_';
+const recXP=(r,rep)=>{const q=r.total?r.score/r.total:.5;let x=r.kind==='lesson'?5:r.topic.startsWith('Final ')?10+Math.round(40*q):r.kind==='quiz'?5+Math.round(20*q):3+Math.round(9*q);return rep>=3?Math.round(x/4):x};
+function lvlInfo(){const c={},xp=PR().slice().sort((a,b)=>a.ts-b.ts).reduce((s,r)=>{const k=dk(r.ts)+r.topic+r.kind;c[k]=(c[k]||0)+1;return s+recXP(r,c[k]-1)},0);let L=1;while(L<10&&xp>=LV_XP[L])L++;
+ const cur=LV_XP[L-1],nxt=LV_XP[L];return{xp,level:L,cur,nxt,maxed:xp>=2000,pct:nxt?Math.round(100*(xp-cur)/(nxt-cur)):100}}
+const syncLV=()=>{const l=lvlInfo().level;LV=l<=3?'easy':l<=7?'normal':'hard'};
+const LGX=log;log=(...a)=>{const r=LGX(...a);syncLV();return r};
+const wk=()=>{try{return JSON.parse(localStorage.getItem(WALK+PID))||{}}catch{return{}}},tdy=()=>dk(Date.now());
+function dayState(){const w=wk(),claimed=w.last===tdy();return{w,claimed,day:claimed?w.day:w.last===dk(Date.now()-864e5)?w.day%7+1:1}}
+function claim(){const s=dayState();if(s.claimed)return;const w={coins:(s.w.coins||0)+DAILY[s.day-1],last:tdy(),day:s.day};try{localStorage.setItem(WALK+PID,JSON.stringify(w))}catch{}toast('🪙 +'+DAILY[s.day-1]);confetti(14);render()}
+function mastery(){let ok=0,tot=0,units=0;const best={};PR().filter(r=>r.kind==='quiz'&&r.total).forEach(r=>best[r.topic]=Math.max(best[r.topic]||0,r.score/r.total));
+ for(const u in UNITS){const k=Object.keys(UNITS[u]),m=k.filter(n=>(best[`${u}: ${n}`]||0)>=.8).length;ok+=m;tot+=k.length;if(m===k.length)units++}return{ok,tot,units,pct:Math.round(100*ok/tot)}}
+const bar=(p,c='#7c5cd6')=>`<div style="height:14px;border-radius:9px;background:#eee;overflow:hidden"><div style="width:${p}%;height:100%;background:${c}"></div></div>`;
+const tile=(i,v,l)=>`<div class="card" style="text-align:center;margin:0;padding:10px"><div style="font-size:2rem">${i}</div><b style="font-size:1.4rem">${v}</b><br><small>${t(l)}</small></div>`;
+const HN=P.home;
+P.home=P.arena=()=>{syncLV();const p=curProf(),L=lvlInfo(),d=dayState(),m=mastery(),a=PR().filter(r=>r.kind!=='lesson'),h=new Date().getHours(),
+ g=h<11?'Good morning|Selamat pagi':h<15?'Hello|Halo':h<18?'Good afternoon|Selamat sore':'Good evening|Selamat malam',n=dueList().length,
+ days=new Set(PR().map(r=>dk(r.ts))).size,wl=wk().coins||0;
+ return`<div class="mascot"><span>${p.mc||'🦉'}</span><p>${esc(t(g))}, ${esc(p.name)}! ${esc(t('Let’s learn and play!|Ayo belajar sambil bermain!'))}</p></div>`
+ +(typeof INFO==='undefined'?'':`<div style="background:var(--lav);border-radius:14px;padding:6px 12px;margin:6px 0;font-size:.8rem">📢 ${esc(INFO.pengumuman)}</div>`)
+ +`<div style="display:flex;gap:8px;overflow-x:auto;padding:6px 0">${btn('🔁 '+t('Review|Ulangan')+` (${Math.min(n,10)})`,review,n?'ok':'',!n)}${btn('✍️ '+t('Writing|Menulis'),()=>go('tracehome'),'on')}${btn('🏁 '+t('Final test|Ujian akhir'),final,'on')}</div>`
+ +`<div class="card" style="background:var(--lav)"><div class="row" style="justify-content:space-between"><b style="font-size:1.4rem">Level ${L.level}</b>${btn(p.av+' '+esc(p.name),()=>go('profiles'),'mini')}</div>${bar(L.pct)}<small>${L.nxt?`${L.xp-L.cur} / ${L.nxt-L.cur} XP ${t('to Level|menuju Level')} ${L.level+1}`:t('Top level! Amazing!|Level tertinggi! Hebat!')} · 🎁 ${unl()}/${STK.length} ${t('stickers|stiker')}</small><div class="row">${btn('🎒 '+t('Sticker album|Album stiker'),()=>go('album'))}${btn('👨‍👩‍👧 '+t('For parents|Untuk orang tua'),()=>go('gate'))}</div></div>`
+ +`<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px">${tile('🪙',wl,'coins|koin')}${tile('⭐',L.xp,'XP|XP')}${tile('🔥',streakNow(),'streak|hari beruntun')}${tile('📅',days,'study days|hari belajar')}</div>`
+ +`<div class="card"><h2>🎁 ${t('Daily reward|Hadiah harian')}</h2><div style="display:flex;gap:6px;overflow-x:auto">${DAILY.map((c,i)=>{const day=i+1,done=day<d.day||(day===d.day&&d.claimed),now=day===d.day&&!d.claimed;return btn(`${t('Day|Hari')} ${day}<br>${done?'✅':now?'🎁':'🔒'}<br>+${c}`,()=>now&&claim(),now?'on':done?'ok':'',!now)}).join('')}</div><small>${t('Claim every day to keep growing the reward!|Klaim tiap hari agar hadiahnya makin besar!')}</small></div>`
+ +`<div class="card"><h2>📈 ${t('Learning progress|Progres belajar')}</h2><div class="row" style="justify-content:space-between"><b>Primary 1</b><b>${m.pct}%</b></div>${bar(m.pct,'#1B8A5A')}<small>${m.ok}/${m.tot} ${t('topics mastered (quiz score 80%+)|materi dikuasai (nilai kuis 80%+)')}</small><div class="row" style="justify-content:space-between;opacity:.55;margin-top:10px"><b>🔒 Primary 2</b><small>${t('Coming soon|Segera hadir')}</small></div><div class="row" style="justify-content:space-between;opacity:.55"><b>🔒 Primary 3</b><small>${t('Coming soon|Segera hadir')}</small></div></div>`
+ +`<div class="card"><h2>📊 ${t('Quick stats|Status singkat')}</h2>${[['📖','Lessons finished|Pelajaran selesai',new Set(PR().filter(r=>r.kind==='lesson').map(r=>r.topic)).size],['❓','Questions answered|Soal dijawab',a.reduce((s,r)=>s+r.total,0)],['🎮','Games played|Game dimainkan',a.filter(r=>r.kind!=='quiz').length],['🧠','Topics mastered|Materi dikuasai',m.ok],['🏅','Units completed|Bab tuntas',m.units]].map(([i,l,v])=>`<div class="row" style="justify-content:space-between;padding:4px 0"><span>${i} ${t(l)}</span><b>${v}</b></div>`).join('')}</div>`+HN()};
