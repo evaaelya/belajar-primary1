@@ -15,13 +15,11 @@ beep=function(ok){
  if(S.muted)return;unlock();if(!AC2)return;
  (ok?[523,659,784]:[220,165]).forEach((f,i)=>{try{const o=AC2.createOscillator(),g=AC2.createGain(),t0=AC2.currentTime+i*.14;o.type=ok?'sine':'triangle';o.frequency.value=f;g.gain.setValueAtTime(.35,t0);g.gain.exponentialRampToValueAtTime(.001,t0+.28);o.connect(g);g.connect(AC2.destination);o.start(t0);o.stop(t0+.3)}catch{}})};
 function soundTest(){
- const box=document.getElementById('snd');unlock();beep(true);say('Hello! This is a test.|Halo! Ini tes suara.');
+ unlock();let box=document.getElementById('sndr');if(!box){box=document.createElement('div');box.id='sndr';box.style.cssText='position:fixed;left:8px;right:8px;bottom:calc(100px + env(safe-area-inset-bottom));z-index:40;background:#fff;border:2px solid #6b4fa0;border-radius:16px;padding:12px;font-size:.9rem;box-shadow:0 8px 24px rgba(0,0,0,.2)';box.onclick=()=>box.remove();document.body.appendChild(box)}box.textContent='🎧 …';beep(true);say('Hello! This is a test.|Halo! Ini tes suara.');
  setTimeout(()=>{const vs=hasTTS()?speechSynthesis.getVoices():[],en=vs.some(v=>v.lang.toLowerCase().startsWith('en')),id=vs.some(v=>v.lang.toLowerCase().replace('_','-').startsWith('id'));
   const L=[S.muted?'⚠️ Suara dimatikan: ketuk 🔇 di atas untuk menyalakan.':'✅ Suara aplikasi: menyala.',
    AC2&&AC2.state==='running'?'✅ Bunyi benar/salah: siap.':'⚠️ Bunyi benar/salah belum aktif: ketuk tombol lagi.',
    !hasTTS()?'❌ Browser ini tidak punya suara pembaca. Pakai Chrome terbaru.':vs.length?(en?'✅ Suara English: ada.':'⚠️ Suara English: tidak ada.')+' '+(id?'✅ Suara Indonesia: ada.':'⚠️ Suara Indonesia: belum terpasang.'):'⚠️ Daftar suara kosong: tutup lalu buka lagi aplikasi.',
    sndInfo.err?'Kode kesalahan: '+sndInfo.err:'',
    'Jika tetap diam: naikkan volume MEDIA, matikan mode senyap, dan pada Android pastikan Teks-ke-ucapan aktif (Setelan → Bahasa & input → Output teks-ke-ucapan). Untuk suara Indonesia, pasang data suara Indonesia di sana.'];
-  if(box)box.innerHTML=L.filter(Boolean).map(x=>esc(x)).join('<br>')},1500)}
-const HS=P.home;
-P.home=P.arena=()=>btn('🔊 '+t('Test sound|Tes suara'),soundTest,'on')+'<div id="snd" class="card" style="background:var(--butter)">'+t('Tap the button if you cannot hear sounds.|Ketuk tombol jika suara tidak terdengar.')+'</div>'+HS();
+  if(box){box.innerHTML=L.filter(Boolean).map(x=>esc(x)).join('<br>');setTimeout(()=>box.remove(),12000)}},1500)}

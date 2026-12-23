@@ -112,7 +112,7 @@ async function record(v){
 function render(){
  H=[];document.documentElement.lang=S.lang==='en'?'en':'id';
  const set=(k,val)=>{S[k]=val;S.pt=Date.now();save();render()};
- $('header').innerHTML=`<nav>${NAV.length?btn('⬅️ '+t('Back|Kembali'),()=>history.back()):''}${btn('🏠 '+t('Home|Beranda'),()=>go('home'))}${btn('📒 '+t('Ledger|Buku'),()=>go('ledger'))}${[['en','EN'],['id','ID'],['both','EN+ID']].map(([k,l])=>btn(l,()=>set('lang',k),S.lang===k?'on':'')).join('')}${btn(S.muted?'🔇':'🔊',()=>{window.speechSynthesis?.cancel();set('muted',!S.muted)})}</nav><small id="st">${esc(storeMsg)}</small>`;
+ $('header').innerHTML=`<nav>${NAV.length?btn('⬅️ '+t('Back|Kembali'),()=>history.back()):''}${btn('🏠 '+t('Home|Beranda'),()=>go('home'))}${btn('📒 '+t('Ledger|Buku'),()=>go('ledger'))}${[['en','EN'],['id','ID'],['both','EN+ID']].map(([k,l])=>btn(l,()=>set('lang',k),S.lang===k?'on':'')).join('')}${btn(S.muted?'🔇':'🔊',()=>{window.speechSynthesis?.cancel();set('muted',!S.muted)})}${btn('🎧',()=>soundTest(),'mini')}</nav><small id="st">${esc(storeMsg)}</small>`;
  $('main').innerHTML=P[view.p]();
 }
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)H[b.dataset.i]()});

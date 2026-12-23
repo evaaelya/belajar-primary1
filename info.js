@@ -1,6 +1,6 @@
 // UBAH hanya tulisan di antara tanda kutip ' '. Jangan hapus tanda kutip atau koma.
 const INFO={
   pembuat:'Orang tua',
-  versi:'v14',
-  pengumuman:'Tampilan baru lebih ceria dan suara soal diperbaiki.'
+  versi:'v15',
+  pengumuman:'Baru: pilih maskot, bunyi klik, stiker jadi 60.'
 };
