@@ -9,7 +9,7 @@ function glyph(x,S,ch,mode){x.font=`bold ${S*.78}px "Trebuchet MS",Verdana,sans-
  if(mode==='tol'){x.lineWidth=w+44;x.strokeText(ch,cx,cy);x.fillText(ch,cx,cy);return}
  if(w){x.lineWidth=w;x.strokeText(ch,cx,cy)}x.fillText(ch,cx,cy);x.globalCompositeOperation='destination-out';x.lineWidth=30;x.strokeText(ch,cx,cy);x.globalCompositeOperation='source-over'}
 function initTrace(){const c=document.getElementById('tc');if(!c)return;const v=view,S=Math.max(220,Math.min(innerWidth-40,420)),r=Math.min(window.devicePixelRatio||1,2);
- c.style.width=c.style.height=S+'px';c.width=c.height=S*r;const x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,S,S);if(v.ch)glyph(x,S,v.ch,'show');
+ c.style.width=c.style.height=S+'px';c.width=c.height=S*r;const x=c.getContext('2d');if(!x)return;x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,S,S);if(v.ch)glyph(x,S,v.ch,'show');
  TR.U=document.createElement('canvas');TR.U.width=TR.U.height=S;TR.S=S;TR.ink=0;TR.done=0;TR.d=0;
  const pt=e=>{const b=c.getBoundingClientRect();return[(e.clientX-b.left)*S/(b.width||S),(e.clientY-b.top)*S/(b.height||S)]},
  seg=(a,b)=>{for(const g of[x,TR.U.getContext('2d')]){g.strokeStyle=TR.col;g.lineWidth=28;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}TR.ink=1};

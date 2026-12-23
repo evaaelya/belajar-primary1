@@ -45,4 +45,4 @@ const L1=P.lesson;
 P.lesson=()=>{const {u,name}=view,list=isMath?[['count','🍎','Count|Hitung'],['fill','🧺','Fill basket|Isi keranjang'],['order','🫧','Bubbles in order|Urutkan gelembung']]:[['hear','👂','Hear and tap|Dengar dan ketuk'],['basket','🧺','Sort baskets|Pilah keranjang'],['peek','🎁','Gift match|Cocokkan kado']];
  return`<div class="card" style="background:var(--mint)"><h2>🎮 ${t('Play with pictures|Main dengan gambar')}</h2><div class="grid">${list.map(([p,i,l])=>btn(`<span class="big">${i}</span>${t(l)}`,()=>play2(u,name,p),'tile')).join('')}</div></div>`+L1()};
 const Q1=P.aq;
-P.aq=()=>{const h=Q1(),v=view,x=v.qs[v.n];return x?btn('🔊 '+t('Read to me|Bacakan untukku'),()=>say([0,1].map(i=>[x.q,...v.opts].map(s=>s.split('|')[i]??s).join('. ')).join('|')))+h:h};
+P.aq=()=>{const h=Q1(),v=view,x=v.qs[v.n];return x?btn('🔊 '+t('Read to me|Bacakan untukku'),()=>say([0,1].map(i=>[x.sq||x.q,...v.opts].map(s=>s.split('|')[i]??s).join('. ')).join('|')))+h:h};

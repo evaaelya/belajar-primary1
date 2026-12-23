@@ -118,13 +118,13 @@ const MA={
 // Bank kata dan fakta menjadi pilihan ganda, benar/salah, dan soal menyimak.
 const TF=['True|Benar','False|Salah'];
 const words=list=>list.flatMap(([e,w,i])=>{const others=shuffle(list.filter(x=>x[1]!==w)),yes=R(0,1);return[
-{q:`${e} is…?|${e} adalah…?`,a:same(w),o:[w,others[0][1],others[1][1]].map(same),tr:i},
-{q:'🔊 Listen, pick the picture|🔊 Dengar, pilih gambarnya',say:same(w),a:same(e),o:[e,others[0][0],others[1][0]].map(same),tr:i},
-...(/^[a-z]+$/i.test(w)?[{q:`${e} _${w.slice(1)} ?|${e} _${w.slice(1)} ?`,a:same(w[0]),o:[w[0],...shuffle([...'abcdfghmprst'].filter(c=>c!==w[0].toLowerCase())).slice(0,2)].map(same),tr:`${w} = ${i}`}]:[]),
-{q:`${e} = “${yes?w:others[0][1]}”?|${e} = “${yes?w:others[0][1]}”?`,a:TF[yes?0:1],o:TF,tr:i}]});
+{q:`${e} is…?|${e} adalah…?`,a:same(w),o:[w,others[0][1],others[1][1]].map(same),tr:i,sq:'What is this?|Ini apa?'},
+{q:'🔊 Listen, pick the picture|🔊 Dengar, pilih gambarnya',say:same(w),sq:'Listen and tap the picture|Dengar lalu pilih gambar',a:same(e),o:[e,others[0][0],others[1][0]].map(same),tr:i},
+...(/^[a-z]+$/i.test(w)?[{q:`${e} _${w.slice(1)} ?|${e} _${w.slice(1)} ?`,sq:'Which letter is missing?|Huruf apa yang hilang?',a:same(w[0]),o:[w[0],...shuffle([...'abcdfghmprst'].filter(c=>c!==w[0].toLowerCase())).slice(0,2)].map(same),tr:`${w} = ${i}`}]:[]),
+{q:`${e} = “${yes?w:others[0][1]}”?|${e} = “${yes?w:others[0][1]}”?`,a:TF[yes?0:1],o:TF,tr:i,sq:`Is this “${yes?w:others[0][1]}”?|Apakah ini “${yes?w:others[0][1]}”?`}]});
 const facts=list=>list.flatMap(([q,qi,a,ai])=>{const others=shuffle(list.filter(x=>x[2]!==a)),yes=R(0,1),s=yes?[a,ai]:others[0].slice(2);return[
 {q:q+'|'+qi,a:a+'|'+ai,o:[[a,ai],others[0].slice(2),others[1].slice(2)].map(x=>x.join('|'))},
-{q:`${q} → ${s[0]}|${qi} → ${s[1]}`,a:TF[yes?0:1],o:TF}]});
+{q:`${q} → ${s[0]}|${qi} → ${s[1]}`,a:TF[yes?0:1],o:TF,sq:`${q} ${s[0]}. True or false?|${qi} ${s[1]}. Benar atau salah?`}]});
 const AR={'English|Bahasa Inggris':{},'Math|Matematika':{},'Science|Sains':{}};
 const DATA={};
 for(const[key,text,split,make] of[['English|Bahasa Inggris',EN+'\n'+EN2,s=>s.split(',').map(x=>x.split(':')),words],['Science|Sains',SC+'\n'+SC2,s=>s.split('~').map(x=>x.split(';')),facts]]){
