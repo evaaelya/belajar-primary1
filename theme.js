@@ -38,6 +38,24 @@ const BX=beep;beep=function(ok){BX(ok);if(ok)confetti(10);if(!PF.nohap&&navigato
 const HTH=P.home;P.home=P.arena=()=>{return HTH();const n=typeof curProf==='function'?curProf().name:'',h=new Date().getHours(),g=h<11?'Good morning|Selamat pagi':h<15?'Hello|Halo':h<18?'Good afternoon|Selamat sore':'Good evening|Selamat malam';return`<div class="mascot"><span>${typeof curProf==='function'&&curProf().mc||'🦉'}</span><p>${esc(t(g))}, ${esc(n)}! ${esc(t('Let’s learn and play!|Ayo belajar sambil bermain!'))}</p></div>`+HTH()};
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button,.btn');if(!b||b.disabled)return;if(!PF.nohap&&navigator.vibrate)try{navigator.vibrate(12)}catch{}if(S.muted||PF.noclick)return;try{unlock();if(!AC2)return;const o=AC2.createOscillator(),g=AC2.createGain(),t0=AC2.currentTime;o.type='sine';o.frequency.setValueAtTime(900,t0);o.frequency.exponentialRampToValueAtTime(500,t0+.06);g.gain.setValueAtTime(.18,t0);g.gain.exponentialRampToValueAtTime(.001,t0+.08);o.connect(g);g.connect(AC2.destination);o.start(t0);o.stop(t0+.09)}catch{}},true);
 document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('.mascot span');if(!m)return;m.classList.remove('jump');void m.offsetWidth;m.classList.add('jump');const P1=['Hi!|Hai!','You can do it!|Kamu pasti bisa!','Let’s play!|Ayo bermain!'];say(P1[Math.floor(Math.random()*3)]);confetti(6)});
-function bi(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),L=[];let n;while(n=w.nextNode())if(n.nodeValue.includes(SEP))L.push(n);
- L.forEach(n=>{const p=n.nodeValue.split(SEP);if(p.length!==2||!n.parentNode||n.parentNode.closest('textarea,script,style')){n.nodeValue=p.join(' / ');return}const f=document.createDocumentFragment(),a=document.createElement('span'),b=document.createElement('span');a.textContent=p[0];b.className='idn';b.textContent=p[1];f.append(a,b);n.parentNode.replaceChild(f,n)})}
+const BIR=/\uE000([^\uE001]*)\uE001([^\uE002]*)\uE002/g;
+const tb=(ic,l,fn,on)=>btn(`<span class="ic">${ic}</span>${l?`<span class="lb">${t(l)}</span>`:''}`,fn,'tab'+(on?' on':''));
+function bi(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),L=[];let n;while(n=w.nextNode())if(/[\uE000-\uE002]/.test(n.nodeValue))L.push(n);
+ L.forEach(n=>{if(!n.parentNode)return;const s=n.nodeValue;if(n.parentNode.closest('textarea,script,style')){n.nodeValue=s.replace(BIR,'$1 / $2');return}
+  const f=document.createDocumentFragment();let last=0,m;BIR.lastIndex=0;while(m=BIR.exec(s)){if(m.index>last)f.append(s.slice(last,m.index));const o=document.createElement('span'),a=document.createElement('span'),b=document.createElement('span');o.className='bl';a.textContent=m[1];b.className='idn';b.textContent=m[2];o.append(a,b);f.append(o);last=BIR.lastIndex}
+  if(last<s.length)f.append(s.slice(last));n.parentNode.replaceChild(f,n)})}
 let biT=0;new MutationObserver(()=>{if(!biT)biT=requestAnimationFrame(()=>{biT=0;bi()})}).observe(document.body,{childList:true,subtree:true});bi();
+document.head.insertAdjacentHTML('beforeend',`<style>
+.bl{display:inline-block;vertical-align:top}header .idn,.qb .idn,.mini .idn{display:none}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+header nav{display:flex;justify-content:space-around;gap:4px;flex-wrap:nowrap;overflow:visible;width:100%}
+header .tab{flex:1 1 0;min-width:0!important;min-height:52px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 2px!important;font-size:.62rem;line-height:1.1;border-bottom-width:3px;box-shadow:none}
+header .tab .ic{font-size:1.45rem;line-height:1.1}
+.mascot p .idn{font-size:.78em}
+.dchip{min-width:0!important;padding:6px 0!important;font-size:.8rem;line-height:1.25;min-height:0!important}
+.qb{min-width:0!important;padding:8px 4px!important;font-size:.85rem}
+.hg>.full{grid-column:1/-1}.hg>*{min-width:0}
+@media(max-width:560px){body{font-size:16px}h1{font-size:1.5rem}main,header{padding:8px 10px}.card{padding:12px;border-radius:22px;margin:8px 0}.card h2{font-size:1.2rem}
+button,.btn{min-height:44px;padding:6px 12px;border-radius:18px}.tile{min-height:104px}.tile .big{font-size:2.4rem}.mascot span{font-size:2.8rem}.mascot p{font-size:.9rem;padding:8px 12px}.grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}}
+@media(min-width:820px){body{font-size:20px}main{max-width:1100px}.hg{display:grid;grid-template-columns:1fr 1fr;gap:14px}.hg>.card{margin:0}.tile{min-height:160px}.mascot span{font-size:4.4rem}header nav{max-width:760px;margin:auto}}
+</style>`);
